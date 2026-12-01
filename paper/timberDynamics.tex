@@ -1,0 +1,279 @@
+Tracking timber logs individually from source to consumer is very important. However, intercompany transports do not consider past states.
+That is, on entering a company, the timber logs are all piled up in a single location, losing their origin.
+This memoryless property resembles the evolution of indistinguishable particles in a Markovian system. Thus, we might leverage Markov Chains to model timber dynamics.
+
+\subsection{Inhomogeneous Markov Chains}
+
+A random walk on a temporal network \cite{starniniRandomWalksTemporal2012a} evolves as
+\begin{equation}
+	\label{eq:inhomogeneous}
+	\mathbf x(t+1) = \mathbf x(t) A(t).
+\end{equation}
+Applying it $s$ times, the matrices appear in chronological order, from left to right:
+\begin{equation}
+	\label{eq:product}
+	\mathbf x(t+s) = \mathbf x(t)\,\Phi(t,t+s), \qquad
+	\Phi(t,t+s) = A(t)A(t+1)\cdots A(t+s-1), \quad \Phi(t,t)=I.
+\end{equation}
+As a product of row-stochastic matrices, $\Phi(t,t+s)$ is row-stochastic.
+
+\subsection{Timber Modeling}
+Let the row vector $\mathbf x(t)\in\mathbb R^n$ assign an amount of timber to each of the $n$ companies at time $t$.
+We can think of each timber log as a random walker over a Markov Chain. At each timestamp, it either moves to another company or stays where it is.
+The system at time $t$ evolves according to a transition probabilities matrix $A(t)$,
+\begin{equation}
+	\label{eq:noinputsystem}
+	\mathbf x(t+1) = \mathbf x(t) A(t).
+\end{equation}
+The matrix depends on $t$, because transactions change over time.
+It is given by
+$$
+	A(t)_{ij} = \mathbb P\big(\text{walker at company } i \text{ at time } t \text{ is at company } j \text{ at time } t+1\big).
+$$
+In other words, $A(t)_{ij}$ is the fraction of the stock of company $i$ that ends up in company $j$.
+Since each piece of material goes somewhere - possibly staying where it is - each row of $A(t)$ sums to one, $A(t)\mathbf 1 = \mathbf 1$.
+
+Companies might also extract timber logs from the forest.
+Let $\mathbf u(t)\in\mathbb R^n_{\ge 0}$ represent the amount of new timber that enters each company at time $t$.
+New timber is part of the stock that can be shipped at time $t$, so it moves with the same probabilities as the rest of the stock:
+\begin{equation}
+	\label{eq:system}
+	\mathbf x(t+1)
+	=\big[\mathbf x(t)+\mathbf u(t)\big] A(t)
+	= \mathbf x(t)A(t) + \mathbf u(t)A(t),
+	\qquad \mathbf x(0)=\mathbf x_0 .
+\end{equation}
+This is a discrete-time linear time-varying system with state $\mathbf x(t)$ and input $\mathbf u(t)$.
+Linearity means that the response to a sum of inputs is the sum of the responses.
+
+The entry $\mathbf u_i(t)$ of the input represents a group of walkers starting at company $i$ at time $t$.
+By linearity, each group evolves independently of the others, and by Equation~\eqref{eq:product} the walkers that entered at time $t$ are distributed at time $T$ according to $\mathbf u(t)\Phi(t,T)$.
+Summing over all companies and times gives the state at time $T$.
+
+\begin{theorem}
+	\label{thm:superposition}
+	Consider the system \eqref{eq:system}. For every $T\ge 0$,
+	\begin{equation}
+		\label{eq:superposition}
+		\mathbf x(T) =
+		\mathbf x(0)\Phi(0, T)
+		+
+		\sum_{t=0}^{T-1}\mathbf u(t)\,\Phi(t, T)
+	\end{equation}
+\end{theorem}
+\begin{proof}
+	We proceed by induction on $T$. For $T=0$ the sum is empty and $\Phi(0,0)=I$, so the right-hand side is $\mathbf x(0)$.
+	Suppose \eqref{eq:superposition} holds for $T$.
+	Substituting the induction hypothesis and distributing $A(T)$ over the sum, we obtain
+	\begin{equation*}
+		\mathbf x(T+1) = \mathbf x(0)\Phi(0,T)A(T) + \sum_{t=0}^{T-1}\mathbf u(t)\,\Phi(t,T)A(T) + \mathbf u(T)A(T).
+	\end{equation*}
+	Since $\Phi(t,T)A(T)=\Phi(t,T+1)$ for every $t\le T$, and $A(T)=\Phi(T,T+1)$, this becomes
+	$$
+		\mathbf x(T+1) = \mathbf x(0)\Phi(0,T+1) + \sum_{t=0}^{T}\mathbf u(t)\,\Phi(t,T+1),
+	$$
+	which is \eqref{eq:superposition} for $T+1$.
+\end{proof}
+
+\subsection{Transition Probabilities and Inputs}
+So far both transition probabilities $A(t)$ and inputs $\mathbf u(t)$ were assumed to be given. In practice, we only observe transactions. Let $W(t)$ be the weighted adjacency matrix of the transactions at time $t$. $W(t)_{ij}$ is the amount sent from company $i$ to company $j$. The row sum $W(t)\mathbf 1$ is the amount shipped by each company.
+
+To obtain the transition probability matrix, we need to normalize the rows of the adjacency matrix.
+Note that the matrix $A(t)$ has to describe \emph{all} the stock of a company, since Equation~\eqref{eq:product} considers every walker at $i$, and not only those that were transported.
+Thus, simply normalizing the rows of $W(t)$ would mean that all the stock of a company moves in every timestamp. Consequently, a walker could never stay in a company.
+
+In that sense, we add a self-loop to account for timber that stayed in the company.
+The self-loops are represented by a diagonal matrix where each element is given by the current stock minus the amount shipped.
+\begin{equation}
+	\label{eq:selfloop}
+	\operatorname{diag}\big[\mathbf x(t) - W(t)\mathbf 1\big].
+\end{equation}
+This weight cannot be negative. However, nothing prevents a company from shipping more than it currently has,
+$$
+	W(t)\mathbf 1 > \mathbf x(t).
+$$
+In that case, we assume the company has extracted the missing amount, which is exactly the input $\mathbf u(t)$ of Equation~\eqref{eq:system}.
+We take the smallest amount that makes all self-loops nonnegative,
+\begin{equation}
+	\label{eq:input}
+	\mathbf u(t) = \max\big[W(t)\mathbf 1 - \mathbf x(t),\ \mathbf 0\big],
+\end{equation}
+where $\max[\cdot, \cdot]$ acts element-wise.
+If a company $i$ has enough stock, nothing is extracted and $\mathbf u_i(t)=0$. Otherwise, it extracts the shortfall, $\mathbf u_i(t)=\{W(t)\mathbf 1\}_i-\mathbf x_i(t)$.
+The input is the least amount of fresh timber that makes the observed shipments possible.
+Considering the input, the self-loop becomes
+$$
+	\operatorname{diag}\big[
+		\mathbf x(t)+\mathbf u(t)-W(t)\mathbf 1
+		\big].
+$$
+We can build the transition matrix in two steps:
+\begin{subequations}
+	\begin{align}
+		W'(t) & = W(t) + \operatorname{diag}\big[\mathbf x(t)+\mathbf u(t)-W(t)\mathbf 1\big] \label{subeq:adj} \\
+		A(t)  & = \operatorname{diag}\big[\mathbf x(t)+\mathbf u(t)\big]^{-1} W'(t) \label{subeq:trans}
+	\end{align}
+\end{subequations}
+
+Equation \eqref{subeq:adj} adds the self-loops, so each row of $W'(t)$ now sums to the whole stock of company $i$ at time $t$, $\mathbf x_i(t)+\mathbf u_i(t)$. Equation \eqref{subeq:trans} divides each row by that sum, so each row sums to one, as required.
+
+If a company $i$ has no stock and ships nothing, the normalization is $0/0$. In that case we set row $i$ of $A(t)$ to the standard basis vector $\mathbf e_i$ (zero everywhere except $A_{ii}=1$), representing invariance.
+It is irrelevant since there is no timber there, but it keeps the matrix row-stochastic.
+
+\subsection{Traceability}
+By linearity, we can keep the walkers separated by origin. This allows us to analyze final states given a single origin.
+Let $U(t)=\operatorname{diag}[\mathbf u(t)]$ and define the matrix $X(t)$ by
+\begin{equation}
+	\label{eq:ensemble}
+	X(t+1) = \big[X(t)+U(t)\big]A(t),
+	\qquad X(0)=\operatorname{diag}(\mathbf x_0),
+\end{equation}
+with $A(t)$ given by \eqref{subeq:trans}.
+
+\begin{corollary}
+	\label{cor:origin}
+	For every $T\ge 0$,
+	\begin{equation}
+		\label{eq:ensemble_sum}
+		X(T) = \operatorname{diag}(\mathbf x_0)\,\Phi(0,T) + \sum_{\tau=0}^{T-1}U(\tau)\,\Phi(\tau,T).
+	\end{equation}
+	Moreover, row $i$ of $X(T)$ gives the expected distribution at time $T$ of material that entered the system at company $i$.
+\end{corollary}
+\begin{proof}
+	Let $\mathbf e_i$ be the standard basis vector, zero everywhere except at $i$, where it is equal to 1.
+	Let $\mathbf y_i(t) = \mathbf e_i X(t)$ be $i$-th row of $X(t)$. Multiplying \eqref{eq:ensemble} by $\mathbf e_i$ gives
+	\begin{align*}
+		X(t+1)             & = \big[X(t)+U(t)\big]A(t)                                 \\
+		\mathbf e_i X(t+1) & = \mathbf e_i \big[X(t)+U(t)\big]A(t)                     \\
+		\mathbf y_i(t+1)   & =\big[\mathbf y_i(t)+\mathbf u_i(t) \mathbf e_i \big]A(t)
+	\end{align*}
+	which is the system \eqref{eq:system} with initial state $\mathbf x_i(0)\mathbf e_i$ and input $\mathbf u_i(t)\mathbf e_i$. The proof of Theorem \ref{thm:superposition} only uses this recursion, so it gives
+	$$
+		\mathbf y_i(T)=\mathbf x_i(0)\,\mathbf e_i \Phi(0,T)+\sum_{\tau=0}^{T-1}
+		\mathbf u_i(\tau)\,\mathbf e_i \Phi(\tau,T),
+	$$
+	which is the $i$-th row of \eqref{eq:ensemble_sum}. Stacking the rows for $i=1,\dots,n$ proves the formula.
+\end{proof}
+The rows and the columns of $X(T)$ have a clear meaning.
+\textbf{Row $i$} is the expected distribution at time $T$ of timber that entered the system at company $i$ in the past.
+\textbf{Column $j$} is the stock of company $j$, origin by origin.
+
+Normalizing each column of $X(T)$ gives the \textbf{traceability matrix}
+$$
+	M(T)=X(T)\operatorname{diag}\big[X(T)^T\mathbf 1\big]^{-1},
+	\qquad
+	\{M(T)\}_{ij}=\mathbb P\big(\text{origin}=i\mid\text{destination}=j,\ \text{time}=T\big).
+$$
+In practice, this means that if we pick a unit of timber at company $j$ at time $T$, $\{M(T)\}_{ij}$ is the probability that it entered the network at company $i$.
+
+\subsection{Algorithm}
+\label{sec:algorithm}
+The algorithm is the forward computation described in the previous sections: equations \eqref{eq:input}, \eqref{subeq:adj}, \eqref{subeq:trans} and \eqref{eq:ensemble} are computed forward in time, and only an initial state $\mathbf x_0$ is needed.
+\begin{algorithm}[!ht]
+	\caption{Traceability in Trade Networks}\label{alg:origin}
+	\begin{algorithmic}[1]
+		\Require transactions $W(0),\dots,W(t_{\max}-1)$, initial stock $\mathbf x_0$
+		\Ensure origin mass $X$ and origin probabilities $M$ at time $t_{\max}$
+		\State $X \gets \operatorname{diag}(\mathbf x_0)$
+		\For{$t = 0,\dots,t_{\max}-1$}
+		\State $\mathbf x \gets X^T\mathbf 1$ \Comment{current stock}
+		\State $\mathbf u \gets \max\!\big(W(t)\mathbf 1 - \mathbf x,\ \mathbf 0\big)$ \Comment{extraction, \eqref{eq:input}}
+		\State $W' \gets W(t) + \operatorname{diag}\big(\mathbf x+\mathbf u-W(t)\mathbf 1\big)$ \Comment{self-loops, \eqref{subeq:adj}}
+		\State $A \gets \operatorname{diag}(\mathbf x+\mathbf u)^{-1}\,W'$ \Comment{transition matrix, \eqref{subeq:trans}}
+		\State $X \gets \big(X+\operatorname{diag}(\mathbf u)\big)\,A$ \Comment{update, \eqref{eq:ensemble}}
+		\EndFor
+		\State $M \gets X\,\operatorname{diag}(X^T\mathbf 1)^{-1}$ \Comment{origin probabilities}
+	\end{algorithmic}
+\end{algorithm}
+
+If a company has zero stock at the end, the corresponding column of the traceability matrix is left as zero.
+
+\section{Synthetic Timber Trade Dataset}
+\label{sec:synthetic}
+
+Real data has no ground truth: we only observe transactions, not the stock of each company or where the timber came from.
+Thus, to validate the algorithm, we simulate the transport of an ensemble of indistinguishable particles through a network.
+Then, we can compare the estimated state $\mathbf x(t)$ and origin probabilities $M(t)$ against the true ones.
+
+\subsection{Network}
+We leverage the Degree Corrected Stochastic Block Model \cite{karrerStochasticBlockmodelsCommunity2011} to generate a network that represents trade strength, with structure similar to the Timber Trade Network. The blocks are given by Manejo, PTO and Final nodes.
+To allow a better origin analysis, we introduce a second block matrix to model the existence of two different communities in the network.
+
+These communities follow the Timber Trade Network structure, but they have assortative behavior. That is, nodes inside a group have a greater chance of connecting with nodes of the same group. This is represented by a matrix where diagonal elements are bigger than off-diagonal ones.
+Since there are two well-defined groups, it is expected that the algorithm is able to recover this difference. The algorithm receives only the transactions, and its estimates are compared with the ground truth.
+\begin{figure}[h!]
+	\centering
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\caption{Block matrix representing assortative community structure.}
+		\includegraphics[width=\linewidth]{figs/GroupAdjacencyMatrix.pdf}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\caption{Block matrix representing TTN structure.}
+		\includegraphics[width=\linewidth]{figs/TTNAdjacencyMatrix.pdf}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\caption{Block matrix used to model the mixed behavior.}
+		\includegraphics[width=\linewidth]{figs/BlockAdjacencyMatrix.pdf}
+	\end{subfigure}
+	\caption{Taking the Kronecker product between the first two matrices results in the right one. Darker colors indicate higher values.}
+	\label{fig:kronecker}
+\end{figure}
+We obtain the block adjacency matrix by taking the Kronecker product of both these adjacency matrices, as in Figure~\ref{fig:kronecker}.
+
+\subsection{Simulation}
+The simulation objective is to recreate timber log dynamics on the network. This might be seen as simulating an ensemble of random walkers on a TTN. Instead of simulating walkers one by one, we sample their movements using probability distributions.
+
+The Poisson distribution models the number of independent events occurring in a fixed interval, at an average rate $\lambda>0$. Here, it is used to model the extraction rate of timber by each company. Only Manejo companies have positive extraction rate $\lambda > 0$. To make simulations simpler, they ship all the timber extracted.
+The Binomial distribution models the number of successes in a number of independent trials. We use it to select the share of stock $\mathbf x(t)$ a PTO company ships in each time step given the chance of shipping each log with parameter $\eta$. Note that Manejo nodes do not rely on this draw since they ship all extracted timber. On the other hand, Final nodes do not ship at all.
+
+The Multivariate Hypergeometric distribution models the probability of drawing specific counts across multiple categories when sampling without replacement from a finite population.
+Given the amount of stock shipped by a company, this distribution defines the origins of the timber.
+By its properties, the shipment has, on average, the same origin composition as the stock it leaves.
+Finally, the categorical distribution is used to draw a node neighbor destination where the shipment will go.
+
+\begin{algorithm}[ht]
+	\caption{Ensemble simulation over a network}\label{alg:simulation}
+	\begin{algorithmic}[1]
+		\Require trade network $A$, $\boldsymbol\lambda$, $\eta$, $t_\text{max}$, groups $g_i \in $ \{Manejo, PTO, Final\}
+		\Ensure transaction series $[W(0), \dots, W(t_\text{max} - 1)]$, stock series $[X(0),\dots, X(t_\text{max} - 1)]$
+		\State $X \gets \mathbf 0$
+		\For{$t=0,\dots,t_\text{max}-1$}
+		\State $\mathbf u \sim \text{Pois}(\boldsymbol\lambda)$ \Comment{extraction, $\lambda_i>0$ only for Manejo}
+		\State $X \gets X + \operatorname{diag}(\mathbf u)$
+		\State $\mathbf d \sim \text{Binomial}\big(X^T \mathbf 1, \eta)$ \Comment{sample shipping demand}
+		\State $X^\text{old} \gets X$
+		\For{$i$ with $d_i > 0$}
+		\State $\mathbf s \sim \text{MultivariateHypergeometric}(X^\text{old}_{:,i}, d_i)$ \Comment{sample units by origin}
+		\State $j \sim \text{Categorical}\big(A_{i} / \sum_k A_{ik}\big)$ \Comment{sample destination}
+		\State $X_{:, i} \gets X_{:, i} - \mathbf s$ \Comment{subtract units from origin}
+		\State $X_{:, j} \gets X_{:, j} + \mathbf s$ \Comment{add units at destination}
+		\State $W(t)_{ij} \gets d_i$
+		\EndFor
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
+
+The steps above produce a set of transactions $W(t)$, similar to the data we have available. It also produces the ground truth: true stock $\mathbf x(t)$ and the traceability matrix.
+Since the simulation follows the assumptions of the model, it tests the implementation and the estimation noise of the algorithm, not how realistic the model is.
+
+To quantify the discrepancy between estimated and ground truth traceability matrices, we can use the Kullback-Leibler (KL) divergence~\eqref{eq:kl-div}. Since only columns are proper probability distributions, we compute the KL divergence for each column of the origin probabilities matrix and average over them.
+\begin{equation}
+	\label{eq:dkl}
+	\text{error}(M(t), \hat M(t)) =
+	\dfrac{1}{n}\sum_{j=1}^n D_{KL}(M_{:,j}(t)||\hat M_{:,j}(t))
+\end{equation}
+
+\subsection{Burn-In Steps}
+\label{sec:burnin}
+The method introduced in the previous section is based on simple assumptions. To avoid compromising the results with wrong priors, we choose a null initial distribution of material over the companies, $\mathbf x_0 = \mathbf 0$.
+
+Data collection started on a specific date, but the companies existed for a long time, so their initial stock is clearly not null. When a company ships more than it has available, we assume it extracted the difference, according to Equation~\eqref{eq:input}. This is feasible for Manejo nodes, which naturally act as sources in the network, but it could also happen to PTO nodes during the first steps of the dynamics, which would be artificial.
+
+To solve this problem, we discard the first steps of the simulation in the subsequent analysis, until each time series $\{\mathbf x(t)\}_i$ of company $i$ stabilizes.
+We chose the name based on Markov chain Monte Carlo (MCMC) burn-in steps, which have a similar objective.

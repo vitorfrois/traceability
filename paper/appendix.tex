@@ -1,0 +1,61 @@
+\section{Synthetic Timber Trade Parameters}
+
+Here we describe the synthetic dataset parameters used in simulations.
+The block adjacency matrices are given below.
+\begin{figure}[h!]
+	\centering
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\caption{Block matrix representing assortative community structure.}
+		$
+			\begin{bmatrix}
+				0.9 & 0.1 \\
+				0.1 & 0.9
+			\end{bmatrix}
+		$
+		\label{fig:assortativematrix}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\caption{Block matrix representing TTN structure.}
+		$
+			\begin{bmatrix}
+				0 & 1   & 0   \\
+				0 & 0.4 & 0.6 \\
+				0 & 0   & 0
+			\end{bmatrix}
+		$
+		\label{fig:ttnmatrix}
+	\end{subfigure}
+	\hfill
+\end{figure}
+
+\begin{table}[htbp]
+	\centering
+	\caption{Parameters of Degree Corrected Stochastic Block Model of the synthetic network $W$.}
+	\label{tab:networkparams}
+	\begin{tabular}{llc}
+		\hline
+		Parameter           & Meaning                             & Value                                  \\ \hline
+		$\Omega_\text{G}$   & assortative block adjacency matrix  & Figure \ref{fig:assortativematrix}     \\
+		$\Omega_\text{TTN}$ & TTN block adjacency matrix          & Figure \ref{fig:ttnmatrix}             \\
+		$\Omega$            & block adjacency matrix              & $\Omega_\text{TTN} \otimes \Omega_{G}$ \\
+		$c$                 & node degree distribution parameters & $\text{log-normal}(2, 0.5)$            \\
+	\end{tabular}
+\end{table}
+The simulation parameters are described in the table below.
+\begin{table}[htbp]
+	\centering
+	\caption{Parameters of the synthetic dataset.}
+	\label{tab:params}
+	\begin{tabular}{llc}
+		\hline
+		Parameter  & Meaning                             & Value                                \\ \hline
+		$W$        & adjacency matrix                    & Sampled from Table~\ref{tab:networkparams} \\
+		$c$        & node degree distribution parameters & $\text{log-normal}(2, 0.5)$          \\
+		$\lambda$  & mean extraction per Manejo node     & 20                                   \\
+		$\eta$     & timber shipment probability         & 0.01                                 \\
+		$t_{\max}$ & number of time steps                & 50                                   \\ \hline
+	\end{tabular}
+\end{table}

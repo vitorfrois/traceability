@@ -1,0 +1,71 @@
+Deforestation can be analyzed via satellite image analysis. The problem has been studied by governmental institutes such as INPE, that developed the DETER-B system to detect deforestation in near real-time using satellite images \cite{dinizDETERBNewAmazon2015}.
+Recently, computational image works have increased beyond government due to data availability.
+\cite{resendeSamplingStrategiesBased2024} created a pipeline based on Haralick texture features and Support Vector Machines to perform image segmentation and detect deforestation.
+\cite{resendeSuperpixelSegmentationMethods2025} also studies different methods of superpixel segmentation to classify deforestation images.
+\cite{duttaFederatedLearningDeforestation2025} applies newer architectures, such as Convolutional Neural Networks to analyze similar images and identify deforestation.
+This methodology is improved by \cite{konishiIdentificationDeforestationAreas2025} which treats deforestation as a change detection problem and applies sequential models, such as Transformers, to the sequence of satellite images, increasing accuracy and robustness of the models.
+\cite{jiangTreeCropMapping2026} proposes a spatio-temporal deep learning model to analyze tree crops and link the results with deforestation.
+
+While methods based on satellite images are useful to detect significant changes in the forest, they do not necessarily identify all forms of illegal timber trade.
+Review by Lobo et al. \cite{loboFakeLegalLogging} highlighted that research in the Brazilian Amazon has demonstrated a strong positive correlation between discrepancy in timber volumes and the timber price of standing trees. This indicates a clear bias towards overestimating the most valuable species in logging permits.
+
+IBAMA introduced the document of forest origin (DOF) computational system to control legal logging activities in an effort to reduce illegal timber extraction and forest degradation \cite{ibama-dof}. This system positively impacted deforestation rates but did not fully eliminate illegal logging. DOF is divided into three subsystems: National System for Origin of Forest Products Controlling (SINAFLOR) \cite{ibama-sinaflor}, which covers most Brazilian states; SISFLORA-MT, for Mato Grosso; and SISFLORA-PA, for Pará.
+They require wood, charcoal or any wood subproduct, to be registered with a document of forest origin (DOF) for transportation. Each DOF records information about the volume, species and products being transported, along with the origin, destination and transportation date.
+
+Franca et al. \cite{francaQuantifyingTimberIllegality2023} leverage the DOF system to estimate fake legal logging. The research found that less than a quarter of all Ipê hardwood entering the network is risk-free.
+Timber legality might be analyzed through transactions. In a broader sense, \cite{dattaScrutinizingShipmentRecords2022} proposed an unsupervised learning method to detect anomalous transactions in shipment records using a different dataset.
+A continuous model for illegal logging based on optimal control theory is presented in \cite{chenModelingIllegalLogging2021}. They calibrate the model on Amazon deforestation data and demonstrate the importance of localized patrol strategies against illegal timber extraction.
+Logging permits were investigated to analyze laundering in the timber chain \cite{brancalionFakeLegalLogging2018}. They found a strong overestimation bias of high-valued timber species in logging permits, suggesting illegal timber is masked as licensed timber.
+
+The DOF system might be leveraged to provide hidden insights about timber trade in Brazil \cite{nonatoAssessingTimberTrade2025, francaQuantifyingTimberIllegality2023}.
+The transaction records form a temporal Timber Trade Network $\mathcal G = [\mathcal G_0, \mathcal G_1, \dots, \mathcal G_T]$ with edge set $\mathcal E$ and time-indexed edge sets $\mathcal E_t = \{(i,j,v) : (u,i,j,v) \in \mathcal E \text{ where } u = t \}$.
+
+The TTN can be seen as a directed, weighted and temporal network $\mathcal G$. The relations $\mathcal G_t$ at time $t$ can be represented by the non-symmetric, time-indexed, sparse adjacency matrix $W{(t)} \in \mathbb R^{n \times n}_{\ge 0}$, where elements $W(t)_{ij}$ depict the amount of material transported from $i$ to $j$ at time $t$.
+$$
+	W(t)_{ij} = \begin{cases}
+		v, & (i,j, v)\in \mathcal E_t \\
+		0, & \text{otherwise}
+	\end{cases}
+	\quad
+	t \in \{0,1,...,T\}
+	\text{ and }
+	i \ne j
+$$
+
+TTN companies are labeled into three main groups: \textit{Manejo, PTO} and \textit{Final}. In the network dynamics, each type of company has a primary function. Manejo nodes extract timber; PTOs process raw logs that come from Manejo and can transport this material to either PTO or Final nodes; Final nodes receive the final processed product.
+
+\begin{center}
+	\label{fig:types}
+	\begin{tikzpicture}[
+			node distance=1cm and 1cm,
+			vertex/.style={circle, draw=black, minimum size=1.5cm, align=center},
+			edge/.style={-{Latex[length=3mm, width=2mm]}, thick},
+			label/.style={fill=white, font=\small\sffamily, inner sep=2pt}
+		]
+
+		% Focused Subgraph
+		\node[vertex] (C) {Manejo};
+		\node[vertex, right=of C] (D) {PTO};
+		\node[vertex, right=of D] (E) {Final};
+
+		% Outbound probabilities
+		\draw[edge] (C) -- (D);
+		\draw[edge] (D) -- (E);
+		\path[edge] (D) edge [loop above, in=120, out=60, distance=1cm] (D);
+
+	\end{tikzpicture}
+\end{center}
+
+Knowing that timber must enter the network through licensed companies, \cite{nonatoAssessingTimberTrade2025} proposes a method to trace likely supply chains of companies. Some companies operate without connections to licensed forests, suggesting they receive illegal timber.
+In this paper, the dynamic graph is compressed into a static one
+$\mathcal G_\text{agg} = \{\mathcal V, \mathcal E_\text{agg}\}$
+by aggregating edges between pairs of nodes across $t$:
+$$
+	\mathcal E_\text{agg} =
+	\{
+	(i,j,v_\text{agg}):
+	v_\text{agg} =
+	\sum_{t}^T v, \text{ for all } (t, i, j, v) \in \mathcal E
+	\}.
+$$
+The $k$-most likely supply chains are given by shortest paths in a slightly modified graph where edge direction and weight signs are inverted. By collapsing the dynamic graph into a static one, time dependency is lost. The method does not return probabilities for each possible origin and requires a parameter $k$ for selecting the number of meaningful origins.

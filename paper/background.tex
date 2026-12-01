@@ -1,0 +1,241 @@
+\section{Graphs and Networks}
+The city of Königsberg, now Kaliningrad, is famous for the bridges crossing the waterways in its center.
+In the 18th century, Leonhard Euler analyzed how to cross all seven bridges without crossing any bridge twice.
+His studies laid the foundation for Graph Theory.
+
+A graph ${\mathcal G = (\mathcal V, \mathcal E)}$ consists of a set of vertices $\mathcal V$ and a set of edges $\mathcal E$,
+with $n=|\mathcal V|$ and $m=|\mathcal E|$,
+where the elements of $\mathcal E$ are unordered pairs of vertices: $\mathcal E\subset \{\{x, y\}: x, y \in \mathcal V, x\ne y\}$.
+
+We can think of $\mathcal V$ as a set of points connected by lines if and only if $\{x, y\} \in \mathcal E$.
+Two connected nodes are called neighbors. The degree $k_x$ of a vertex $x$ is the number of neighbors of $x$.
+There are several ways to represent a graph, the most common being the adjacency matrix.
+Consider a simple network with $n$ vertices $i=1,...,n$.
+The \textbf{adjacency matrix} $A$ is a symmetric $n\times n$ matrix defined as
+\begin{equation}
+	A_{ij} =
+	\begin{cases}
+		1, \quad i \sim j \\
+		0, \quad \text{otherwise.}
+	\end{cases}
+\end{equation}
+
+Despite the different terminology, graphs and networks refer to the same mathematical structure. While "graph" is used more frequently in mathematics, "network" is more common in applied fields. The study of random models, metrics, and community detection appears under the umbrella of network science.
+
+One goal of network science is to reproduce the behavior of systems represented by networks as faithfully as possible. Such models allow us to generate artificial networks from known parameters and are useful for answering questions about network organization.
+While graph theory focuses on the study of well-behaved structures, most of the time real graphs are sparse. This means that only a small fraction of possible edges are present - in other words, most entries of the adjacency matrix $A$ are equal to 0. It is also common to assume that the number of edges in the network has the same order as the number of vertices, $m \approx n$ \cite{newmanNetworks}.
+
+\subsection{Weighted, Directed and Temporal Graphs}
+Simple graphs can be overly simplistic. Instead we can consider directed connections. For example, in social networks, if person $i$ follows person $j$, it does not imply that person $j$ follows person $i$. Directed graphs are represented by asymmetric adjacency matrices.
+\begin{equation}
+	A_{ij} =
+	\begin{cases}
+		1, \quad i \rightarrow j \\
+		0, \quad \text{otherwise.}
+	\end{cases}
+\end{equation}
+Instead of binary-valued connections between vertices, we can assume weighted relations \cite{barratArchitectureComplexWeighted2004}. In that case, weight $w$ between node $i$ and $j$ is represented in the adjacency matrix entries $A_{ij}$.
+\begin{equation}
+	A_{ij} = w_{ij}
+\end{equation}
+In many cases, edges are not continuously active. Like network topology, the temporal structure of edges can affect dynamics of systems interacting through the network \cite{holmeTemporalNetworks2012}. Temporal networks can be seen as a sequence of static graphs $\mathcal G = [\mathcal G_0, \dots, \mathcal G_t]$ defined by time-indexed networks and edges represent whether a pair of nodes connect at a given time.
+\begin{equation}
+	A(t)_{ij} =
+	\begin{cases}
+		1, \quad i \sim j \text{ at time } t \\
+		0, \quad \text{otherwise.}
+	\end{cases}
+\end{equation}
+Those concepts can be mixed to produce more complex and representative graphs.
+\subsection{Assortativity}\label{secao:assortatividade}
+Assortativity is a widely studied phenomenon in networks. In a social network, people who share common interests are more likely to connect. Networks exhibiting this behavior are called assortative. In rarer cases, the opposite occurs—people from different groups connect—resulting in disassortative networks \cite{newmanMixingPatternsNetworks2003}.
+This phenomenon is not new to sociologists, who have observed social group formation for decades. People group together based on all kinds of characteristics, including age, nationality, education level, and so on. Almost any attribute influences the formation of new friendships. People have a strong tendency to associate with similar individuals, a phenomenon known as homophily.
+
+Assortativity is quantified using Modularity (Equation~\ref{eq:modularity}), which is the fraction of edges connecting vertices of the same group subtracted by the expected fraction of edges between vertices of the same group if they were placed at random.
+\begin{equation}
+	\label{eq:modularity}
+	Q =
+	\dfrac{1}{2m} \sum_{ij} \left( A_{ij} - \dfrac{k_i k_j}{2m}  \right) \delta_{g_i g_j}, \quad
+	\text{where $g_i$ is node $i$'s group.}
+\end{equation}
+Modularity is strictly less than 1 and takes positive values when there are more edges between vertices of the same type than expected at random. It can also take negative values if there are fewer same-type connections than expected by chance.
+
+\subsection{Community Detection}
+The main goal of studying networks is to better understand the systems they represent.
+By studying social networks, we can better understand human social behavior and the spread of fake news; by studying transportation networks, we can better understand commerce, etc \cite{newmanNetworks}.
+Small networks are easy to visualize and analyze. However, as the number of nodes increases, it becomes increasingly difficult to summarize the behavior and dynamics of the network.
+Breaking the network into smaller pieces makes it easier to study and characterize.
+
+The problem of finding groups of vertices in a network is called community detection.
+Community detection is often very difficult because it is not a well-posed problem: the concept of a community is often unclear.
+Generally, it is treated as an optimization problem: for a network $\mathcal G$, we define a quality function that scores candidate partitions and seek the partition with the highest score. Louvain is a greedy algorithm to find communities based on the modularity metric.
+
+\section{Timber Trade Networks}
+IBAMA provides timber transactions from the DOF system as 4-tuples $(t, i, j, v)$: \textit{volume $v$ was transported from company $i$ to company $j$ at date $t$}. The set of records can be interpreted as edges of a temporal network in order to construct a timber trade network (TTN) \cite{nonatoAssessingTimberTrade2025}.
+The set of $|\mathcal V| = n$ nodes represents companies in the timber market and edges show trade relationships.
+The TTN can be seen as a directed, weighted and temporal network $\mathcal G$. The relations $\mathcal G_t$ at time $t$ can be represented by the non-symmetric, time-indexed, sparse adjacency matrix $W{(t)} \in \mathbb R^{n \times n}_{\ge 0}$, where elements $W(t)_{ij}$ depict the amount of material transported from $i$ to $j$ at time $t$.
+$$
+	W(t)_{ij} = \begin{cases}
+		v, & (i,j, v)\in \mathcal E_t \\
+		0, & \text{otherwise}
+	\end{cases}
+	\quad
+	t \in \{0,1,...,T\}
+	\text{ and }
+	i \ne j
+$$
+The TTN companies are labeled into three main groups: \textit{Manejo, PTO} and \textit{Final}. In the network dynamics, each type of company has a primary function. Manejo nodes extract timber; PTOs process raw logs that come from Manejo and can transport this material to either PTO or Final nodes; Final nodes receive the final processed product.
+
+\begin{center}
+	\label{fig:types}
+	\begin{tikzpicture}[
+			node distance=1cm and 1cm,
+			vertex/.style={circle, draw=black, minimum size=1.5cm, align=center},
+			edge/.style={-{Latex[length=3mm, width=2mm]}, thick},
+			label/.style={fill=white, font=\small\sffamily, inner sep=2pt}
+		]
+
+		% Focused Subgraph
+		\node[vertex] (C) {Manejo};
+		\node[vertex, right=of C] (D) {PTO};
+		\node[vertex, right=of D] (E) {Final};
+
+		% Outbound probabilities
+		\draw[edge] (C) -- (D);
+		\draw[edge] (D) -- (E);
+		\path[edge] (D) edge [loop above, in=120, out=60, distance=1cm] (D);
+
+	\end{tikzpicture}
+\end{center}
+
+\section{Random Walks and Markov Chains}
+\label{sec:rw}
+Markov chains are processes used to model the evolution of probabilistic systems where the next state depends only on the current one \cite{rossFirstCourseProbability2010}.
+The random sequence $\{X_t\},\ t=0,1,2,\dots$ is a Markov chain if
+\begin{equation}
+	\label{eq:memoryless}
+	\mathbb P(X_{t+1}\mid X_t,X_{t-1},\dots,X_0)=\mathbb P(X_{t+1}\mid X_t).
+\end{equation}
+If $X_t=j$, we say that the process is in state $j$. The probabilities $\mathbb P(X_{t+1}=j\mid X_t=i)$ are called transition probabilities. They are usually given by an $n \times n$ transition probability matrix $A$,
+\begin{equation}
+	A_{ij} = \mathbb P(X_{t+1}=j\mid X_t=i).
+\end{equation}
+A random walk (RW) is a special type of Markov chain where the process moves along the nodes of a network. Noh and Rieger \cite{nohRandomWalksComplex2004} suggest that random walks are a useful tool for studying the structure of complex networks.
+A walker on a weighted directed network moves from $i$ to $j$ with transition probability
+\begin{equation}
+	A_{ij}=
+	\dfrac{W_{ij}}
+	{\sum_k W_{ik}}.
+\end{equation}
+Due to this normalization, the transition probability matrix is row-stochastic: each row sums to one.
+
+\subsection{Multi-step Transitions}
+Suppose we know the initial distribution $\mathbf x_0 \in \mathbb R^n$ over the $n$ states at $t=0$, written as a row vector. By the law of total probability, the distribution at the next step is $\mathbf x(t+1) = \mathbf x(t) A$, that is,
+\begin{equation}
+	\mathbb P(X_{t+1}=j)=\sum_{k=1}^n
+	\mathbb P(X_{t+1}=j\mid X_t=k)\mathbb P(X_t=k).
+\end{equation}
+Applying it repeatedly, the multi-step transition probabilities are obtained by sequentially multiplying the transition probability matrix:
+\begin{equation}
+	\mathbf x(t + s) = \mathbf x(t) A^{s}.
+\end{equation}
+Probabilistic systems are usually studied in the limit of many steps, $s\to \infty$.
+For an irreducible and aperiodic (ergodic) chain, the distribution converges to a unique stationary distribution $\boldsymbol\pi$, regardless of the initial state. It can be found by solving $\boldsymbol\pi = \boldsymbol\pi A$ with $\boldsymbol\pi\mathbf 1 = 1$.
+In directed networks, however, a node might have no outgoing edges. A walker reaching it would be stuck forever, so we give it a self-loop, $A_{ii}=1$. These nodes are the absorbing states of the chain, and a state that is not absorbing is called transient. Such chains are the subject of the next subsection.
+
+\subsection{Absorbing Markov Chains}
+Let an absorbing Markov chain have $q$ transient states and $r$ absorbing states. Ordering the transient states first, the transition matrix has the form
+\begin{equation}
+	\label{eq:absorbing}
+	A=
+	\begin{bmatrix}
+		Q & R   \\
+		0 & I_r
+	\end{bmatrix},
+\end{equation}
+where $Q$ contains the transitions between transient states, $R$ the transitions from transient to absorbing states, and the identity $I_r$ says that absorbing states never leave.
+Taking the $s$-th power of this block matrix gives
+\begin{equation}
+	A^s=
+	\begin{bmatrix}
+		Q^s & (I - Q^s)(I - Q)^{-1}R \\
+		0   & I_r                    \\
+	\end{bmatrix}.
+\end{equation}
+If an absorbing state can be reached from every transient state, then $Q^s \to 0$, and the probability of eventually being absorbed in state $j$ when starting from state $i$ is the $(i,j)$ entry of
+\begin{equation}
+	\label{eq:absorbinginfty}
+	\lim_{s \to \infty}
+	A^s=
+	\begin{bmatrix}
+		0 & (I - Q)^{-1}R \\
+		0 & I_r           \\
+	\end{bmatrix}.
+\end{equation}
+The matrix $(I-Q)^{-1}$ is known as the fundamental matrix. The long-term distribution now depends on the initial state, which does not happen in ergodic chains.
+This closed form assumes that $A$ is constant. When the chain is non-homogeneous, a different analysis is needed.
+
+\subsection{Non-homogeneous Markov Chains}
+\label{subsec:msanalysis}
+Now consider time-dependent transition probability matrices $A(t)$, that is, a random walk on a temporal network \cite{starniniRandomWalksTemporal2012a}. The distribution evolves as
+\begin{equation}
+	\label{eq:inhomogeneous}
+	\mathbf x(t+1) = \mathbf x(t) A(t).
+\end{equation}
+Applying it $s$ times, the matrices appear in chronological order, from left to right:
+\begin{equation}
+	\label{eq:product}
+	\mathbf x(t+s) = \mathbf x(t)\,\Phi(t,t+s), \qquad
+	\Phi(t,t+s) = A(t)A(t+1)\cdots A(t+s-1), \quad \Phi(t,t)=I.
+\end{equation}
+As a product of row-stochastic matrices, $\Phi(t,t+s)$ is row-stochastic. Its entry $\Phi(t,t+s)_{ij}$ is the probability that a walker at node $i$ at time $t$ is at node $j$ at time $t+s$, or, equivalently, the fraction of the stock of $i$ at time $t$ that is at $j$ at time $t+s$. This follows from the law of total probability, since the walker has to be at some node $k$ at time $t+s$ before jumping to $j$:
+\begin{equation}
+	\label{eq:phi}
+	\Phi(t,t+s+1)_{ij}=\sum_k \Phi(t,t+s)_{ik}\,A(t+s)_{kj}.
+\end{equation}
+Expanding this sum shows that $\Phi(t,t+s)_{ij}$ adds up the probability of \emph{every} path from $i$ to $j$, each weighted by the transition probabilities of the matrices it crosses. Thus, these probabilities are not simply one-step quantities: they depend on all the matrices along the chain.
+There is no closed form such as \eqref{eq:absorbinginfty} in general, but if the absorbing states do not change over time, the product keeps the block form of \eqref{eq:absorbing}.
+
+\section{Stochastic Block Model (SBM)}\label{sbm}
+The standard model for generating networks with community structure is the \textit{Stochastic Block Model}. In this model, the $n$ vertices are partitioned into $q$ numbered groups \cite{hollandStochasticBlockmodelsFirst1983}. These groups can represent languages, interests, income levels, or any other attribute of interest. It might be seen as a generalization of the Erdős–Rényi (ER) random graph model \cite{erdosRandomGraphs2022} for community structure, where edges follow a Bernoulli distribution with parameter $p$.
+In the SBM, the $n$ nodes are divided into $q$ communities and the number of edges between each pair $i, j$ of nodes lying in groups $r,s$, respectively, follows a Poisson distribution with mean $\omega_{rs}$.
+
+Then, we can write the probability $P(\mathcal G|\omega, g)$
+of graph $\mathcal G$ given the parameters as
+\begin{equation}
+	\label{eq:sbm}
+	\mathbb P(\mathcal G|\omega,g) =
+	\prod_{i,j}
+	\dfrac{(\omega_{g_i g_j})^{A_{ij}}}
+	{A_{ij}!}\exp{(-\omega_{g_i g_j})}
+\end{equation}
+
+The parameters $\omega_{rs}$ form a $q\times q$ matrix, where diagonal entries represent the expected connections between members of the same group, and off-diagonal entries represent those between vertices in different groups.
+When diagonal entries are larger than off-diagonal entries, the network is assortative; otherwise, it is disassortative.
+
+\subsection{Degree Corrected Stochastic Block Model (DC-SBM)}\label{dcsbm}
+The SBM has some limitations. In particular, vertex degrees within each group follow a Poisson distribution, which differs greatly from distributions observed in real-world networks. To overcome this limitation, the Degree Corrected Stochastic Block Model was proposed.
+It is a more flexible alternative that introduces an extra parameter $c_i$ controlling the expected degree of each vertex $i$ \cite{karrerStochasticBlockmodelsCommunity2011}. Then, each directed edge $i \to j$ is sampled from a Poisson distribution that depends on the node degrees and on the block interaction parameters: $A_{ij} \sim \text{Pois}(c_i c_j \omega_{g_i g_j})$.
+\begin{equation}
+	\label{eq:dc-sbm}
+	\mathbb P(\mathcal G|\omega,g,c) =
+	\prod_{i,j}
+	\dfrac{(c_i c_j \omega_{g_i g_j})^{A_{ij}}}
+	{A_{ij}!}\exp{(-c_i c_j \omega_{g_i g_j})}
+\end{equation}
+This model is able to represent a wide range of real graphs by selecting the appropriate degree sequence, similar to the configuration model \cite{newmanNetworks}.
+
+\subsection{Hierarchical Block Structure}
+Multiple structural patterns might coexist in a single network.
+The SBM relies on a block adjacency matrix.
+By taking the Kronecker product (Equation~\ref{eq:kronecker}) of two block adjacency matrices, we obtain a combined block matrix that captures interactions across multiple node attributes simultaneously.
+Formally, the Kronecker product is defined as:
+\begin{equation}
+	\label{eq:kronecker}
+	A \otimes B =
+	\begin{bmatrix}
+		a_{11} B & \cdots & a_{1n}B \\
+		\vdots   & \ddots & \vdots  \\ a_{m1} B & \cdots & a_{mn} B
+	\end{bmatrix}
+\end{equation}
+

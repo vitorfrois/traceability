@@ -1,0 +1,27 @@
+In August 2022, the European Parliament approved a law banning the commercialization in the European Union of products originating from deforested areas in any part of the planet \cite{european-parliament}.
+The proposal was approved at a time of record deforestation in the Amazon and Cerrado: rates were 81\% higher compared with August 2021 \cite{dealmeidaMETODOLOGIAUTILIZADANOS}.
+Deforestation is an important research problem since it has direct and indirect impact on many people's lives, as well as the environment.
+Forest degradation is influenced by a wide variety of factors, including agribusiness expansion, which induce illegal timber extraction which accelerates forest degradation and CO$_2$ emissions in the Amazon \cite{joanneburgessTimberProductionTimber1993}.
+In that sense, it is important to track the legality of production.
+
+Data availability, paired with research and development, is essential for vigilance and governmental decisions about deforestation.
+In that sense, many works have used satellite images to analyze forest degradation, including real-time detection using multispectral analysis \cite{dinizDETERBNewAmazon2015}, traditional image processing \cite{resendeSamplingStrategiesBased2024, resendeSuperpixelSegmentationMethods2025} and deep learning \cite{duttaFederatedLearningDeforestation2025, konishiIdentificationDeforestationAreas2025, jiangTreeCropMapping2026}.
+The government introduced a computational system, known as the Document of Forest Origin (DOF), to control legal logging activities and reduce illegal timber extraction \cite{ibama-dof}.
+Trade data was investigated to analyze laundering in the timber chain \cite{brancalionFakeLegalLogging2018,francaQuantifyingTimberIllegality2023}.
+The set of transaction records can be used to construct a timber trade network (TTN), a temporal \cite{holmeTemporalNetworks2012}, directed, disassortative \cite{newmanMixingPatternsNetworks2003} network that describes intercompany relations across time.
+While there is well-established research about deforestation and legality using satellite images, only a single work investigates traceability in TTNs \cite{nonatoAssessingTimberTrade2025}.
+Nonato et al.'s approach collapses the temporal network into a static one and uses Dijkstra's algorithm to trace likely timber routes.
+Such paths allow identifying probable timber origins.
+
+To address traceability while preserving temporal dependencies, we observe that timber follows a temporal path from extraction to the final consumer.
+At each step of this journey, all the timber coming from any origin that reaches a company is piled up in a single place, with no distinction about the origin.
+The trade dynamics with this memoryless property resembles a very common stochastic process in networks: a Random Walk (RW) \cite{nohRandomWalksComplex2004}. More specifically, a Temporal Random Walk \cite{holmeTemporalNetworks2012}.
+The study of Random Walks on Complex Networks \cite{nohRandomWalksComplex2004, holmeTemporalNetworks2012} usually considers closed, ergodic systems.
+Since the TTN has inputs and outputs, we leverage linear systems notation to represent such open systems \cite{antsaklisLinearSystemsPrimer2007}.
+Bridging timber dynamics, random walks and linear dynamical systems allows a better comprehension of the problem. We propose a simple timber traceability algorithm.
+The algorithm consists of estimating stocks, inputs and transition probability matrices between companies at each timestamp. This directly generates a matrix with probable timber origins for each company considering temporal dependencies on the network.
+
+A simple synthetic dataset is proposed to simulate extraction and transportation of timber in a disassortative network sampled from the SBM \cite{hollandStochasticBlockmodelsFirst1983}. Preliminary experiments show origin probability estimation error goes to zero as iterations increase. This means that, under some assumptions, we might be able to correctly estimate origin probabilities for the TTN and meaningfully cluster network nodes.
+
+The algorithm provides a robust approach for traceability in transportation networks given temporal edge streams. By combining origin probabilities with clustering algorithms, we are also able to group similar vertices of the network.
+We expect this to allow better exploration of the Brazilian Timber Trade Network and reduce deforestation. There are already interesting results and we intend to expand the method by considering different product types using multilayer networks, allowing us to estimate mean product loss during processing.

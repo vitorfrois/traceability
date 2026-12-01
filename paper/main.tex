@@ -1,0 +1,63 @@
+\documentclass[11pt, a4paper]{article}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{svg}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.multipart, matrix}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{corollary}{Corollary}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title{Traceability in Timber Trade Networks}
+\author{Vítor Amorim Fróis}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+	Recently, degradation of the Amazon and Cerrado has been drawing attention from governmental institutions all around the world. Among many factors, illegal timber extraction is a key driver of deforestation.
+	Many works leverage satellite images to analyze deforestation. Instead, we analyze the Timber Trade Network (TTN). We propose a novel algorithm to estimate extraction rates, timber stocks and trace probable origins over time.
+	Preliminary results on synthetic data show the algorithm is able to recover timber origin correctly.
+	We intend to follow this promising research direction and expand experiments to provide more insightful results.
+\end{abstract}
+
+\section{Introduction}
+\input{introduction.tex}
+
+\section{Related Works}
+\label{related}
+\input{related}
+
+\section{Methodology}
+\input{timberDynamics}
+
+\section{Experiments}
+\input{experiments.tex}
+
+\section{Conclusion}
+\input{schedule}
+
+\bibliography{bibliography}
+
+\newpage
+\appendix
+\section{Appendix}
+\label{appendix}
+\input{appendix}
+
+% that's all folks
+\end{document}

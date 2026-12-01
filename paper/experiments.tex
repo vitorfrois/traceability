@@ -1,0 +1,52 @@
+The experiment consists of sampling a network model and running the simulation.
+For the network, we consider three blocks: Manejo, PTO and Final, with $\Omega$ given in Table~\ref{tab:networkparams},
+and draw the degree parameters from a log-normal distribution, a heavily skewed distribution that resembles real networks' degree distributions.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=.4\linewidth]{figs/AdjacencyMatrix.pdf}
+	\caption{An example of adjacency matrix sampled from the Degree Corrected Stochastic Block Model. The parameters are described in Table~\ref{tab:networkparams}.}
+	\label{fig:sampledsbm}
+\end{figure}
+An example of a sampled graph adjacency matrix is shown in Figure~\ref{fig:sampledsbm}.
+We then proceed to simulate timber dynamics over the sampled network following the steps described in Section~\ref{sec:synthetic}.
+Parameters for both the network model and network simulation can be found in Appendix~\ref{appendix}.
+
+We start by analyzing the evolution of the ground truth origins. $X(t)_\text{true}$ is built using the true value of timber for each origin.
+It is not possible to visualize the matrix itself because of scale: entries keep growing as more timber joins the simulation.
+Instead, we analyze $M(t)$, where each column describes a probability distribution over possible origins.
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\linewidth]{figs/GroundTruth.pdf}
+	\caption{Evolution of the true traceability matrix $M(t)$.}
+	\label{fig:groundtruth}
+\end{figure}
+We are especially interested in the submatrix formed by the first rows and last columns, which describes the origin probabilities for material ending up at each Final node. The two groups appear clearly separated in Figure~\ref{fig:groundtruth}.
+
+We should also analyze the evolution of probabilities for the estimated matrix $\hat X(t)$ and its normalized version $\hat M(t)$ in Figure~\ref{fig:reconstruction}. The general structure is similar to Figure~\ref{fig:groundtruth}, with two distinct groups clearly identifiable. However, probabilities are smooth and it is not possible to distinguish exactly between different origins. This is expected since all nodes from the same group have similar behavior.
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\linewidth]{figs/Reconstruction.pdf}
+	\caption{Evolution of the estimated traceability matrix $\hat M(t)$.}
+	\label{fig:reconstruction}
+\end{figure}
+
+Finally, we might also analyze the difference between both ground truth and reconstructed matrices.
+This allows us to understand how and what the algorithm gets wrong.
+Displayed in Figure~\ref{fig:difference}, we first note that $\hat M(t)$ underestimates origin probabilities from Manejo nodes (orange regions at $t=1$). It instead assigns positive origin probabilities for PTO nodes (blue regions at $t=1$). At the first steps, since Final nodes only receive material from PTO, the algorithm estimates those same PTO nodes have created material due to uninformative initial stocks $\mathbf x_0 = \mathbf 0$. However, after some steps, the differences fade out, and the origin probability estimation error goes to zero.
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\linewidth]{figs/Difference.pdf}
+	\caption{Evolution of the difference between true and estimated traceability matrix. The entries converge to zero as time increases, suggesting the algorithm is able to correctly estimate origin probabilities.}
+	\label{fig:difference}
+\end{figure}
+The error evolution might be better visualized as a graph over different realizations of the experiment. We resampled and simulated timber dynamics over the network $1000$ times.
+The results are shown in Figure~\ref{fig:lineplot}.
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{figs/Kullback-LeiblerDivergence.pdf}
+	\caption{Estimation error, measured with the Kullback-Leibler divergence. Averaged over 1000 runs. }
+	\label{fig:lineplot}
+\end{figure}
+The plot shows the algorithm is able to recover the true distribution in a few steps.
+The burn-in steps introduced in Section~\ref{sec:burnin} can be seen as the steps needed for the algorithm to stabilize—here, achieving a small error in the synthetic setting.
+
